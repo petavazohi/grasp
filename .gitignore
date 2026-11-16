@@ -20,3 +20,13 @@ build-*/
 # Ignore output log files
 *.out
 *.err
+
+# Keep case/script directories and their sh* and clean files.
+/grasptest/*
+!/grasptest/*/
+/grasptest/*/*
+!/grasptest/*/script*/
+/grasptest/*/script*/*
+!/grasptest/*/script*/sh*
+!/grasptest/*/script*/clean
+/grasptest/*/script*/*/
