@@ -4,7 +4,7 @@
 !                       Gediminas Gaigalas  10/05/17
       SUBROUTINE LDCSL1 (NCORER,NAME)
       INTEGER :: ncorer
-      CHARACTER(LEN=128) :: name
+      CHARACTER(LEN=4096) :: name
       END SUBROUTINE
       END INTERFACE
       END MODULE

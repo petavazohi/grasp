@@ -1,0 +1,15 @@
+#compdef clean_grasp
+
+_clean_grasp() {
+  local -a modes
+  modes=( ${(f)"$(command clean_grasp --list 2>/dev/null)"} )
+  _arguments -s \
+    "1:GRASP module:(${(j: :)modes})" \
+    '--mpi-tmp[MPI scratch directory]:directory:_files -/' \
+    '--dry-run[Preview files and directories that would be removed]' \
+    '--include-data[Include module-generated scientific data]' \
+    '--yes[Confirm data removal with --include-data]' \
+    '--list[List supported modules]' \
+    '(-h --help)'{-h,--help}'[Show help]'
+}
+_clean_grasp "$@"

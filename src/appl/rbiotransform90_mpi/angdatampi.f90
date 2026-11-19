@@ -32,7 +32,7 @@
       J = INDEX(NAME,' ')
       INQUIRE(FILE=NAME(1:J-1)//'.TB', EXIST=FOUND)
       IF (.NOT.FOUND) THEN
-         WRITE (6, *) ' Angular file not available'
+         IF (myid == 0) WRITE (6, *) ' Angular file not available'
          AVAIL = .FALSE.
          RETURN
       ELSE
@@ -46,11 +46,11 @@
          READ (NF) NCFD,NWD,KAMAXD,nprocsD,myidD
          IF (.NOT.(NCFD==NCF .AND. NWD==NW .AND. KAMAXD==KAMAX     &
                          .AND.nprocsD==nprocs.AND.myidD==myid)) THEN
-            WRITE (6, *) ' Angular file not appropriate'
+            WRITE (6, *) ' Angular file not appropriate on rank ', myid
             AVAIL = .FALSE.
             RETURN
          ELSE
-            WRITE (6, *) ' Angular data read from file'
+            IF (myid == 0) WRITE (6, *) ' Angular data read from file'
             AVAIL = .TRUE.
          ENDIF
       ENDIF

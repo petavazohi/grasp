@@ -4,7 +4,7 @@
 !...Modified by Charlotte Froese Fischer
 !                     Gediminas Gaigalas  10/05/17
       SUBROUTINE cpmix (NAME, INPCI)
-      CHARACTER (LEN = 128), DIMENSION(2), INTENT(INOUT) :: NAME
+      CHARACTER (LEN=4096), DIMENSION(2), INTENT(INOUT) :: NAME
       INTEGER, INTENT(IN) :: INPCI
       END SUBROUTINE
       END INTERFACE

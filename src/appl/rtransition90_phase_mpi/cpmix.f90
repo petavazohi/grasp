@@ -17,7 +17,7 @@
 !   D u m m y   A r g u m e n t s
 !-----------------------------------------------
       INTEGER, INTENT(IN) :: INPCI
-      CHARACTER, INTENT(INOUT) :: NAME(2)*128
+      CHARACTER, INTENT(INOUT) :: NAME(2)*4096
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s
 !-----------------------------------------------

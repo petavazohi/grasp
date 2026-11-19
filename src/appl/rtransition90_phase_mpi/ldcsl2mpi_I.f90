@@ -4,7 +4,7 @@
 !                       Gediminas Gaigalas  10/05/17
       SUBROUTINE ldcsl2 (NCORE, NAME)
       INTEGER, INTENT(OUT) :: NCORE
-      CHARACTER (LEN = 128), INTENT(IN) :: NAME
+      CHARACTER (LEN=4096), INTENT(IN) :: NAME
       END SUBROUTINE
       END INTERFACE
       END MODULE

@@ -4,7 +4,7 @@
 !...Modified by Charlotte Froese Fischer
 !                     Gediminas Gaigalas  10/05/17
       SUBROUTINE getosd (NAME)
-      CHARACTER (LEN = 128), DIMENSION(2) :: NAME
+      CHARACTER (LEN=4096), DIMENSION(2) :: NAME
       END SUBROUTINE
       END INTERFACE
       END MODULE

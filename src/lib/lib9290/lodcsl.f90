@@ -1,6 +1,6 @@
 !***********************************************************************
 !                                                                      *
-      SUBROUTINE LODCSL(NCORE)
+      SUBROUTINE LODCSL(NCORE, PRINT_PROGRESS)
 !                                                                      *
 !   Loads the data from the  .csl  file. A number of checks are made   *
 !   to ensure correctness and consistency.                             *
@@ -49,6 +49,7 @@
 !   D u m m y   A r g u m e n t s
 !-----------------------------------------------
       INTEGER,  INTENT(OUT) :: NCORE
+      LOGICAL, OPTIONAL, INTENT(IN) :: PRINT_PROGRESS
 !-----------------------------------------------
 !   L o c a l   P a r a m e t e r s
 !-----------------------------------------------
@@ -65,6 +66,7 @@
          , NJXN, NPEELN, NOPEN, JLAST, ILAST, IOCCI, NKJI, IFULLI, NU   &
          , JSUB, IQT, NBEG, NEND, JXN, JPI, II, ITEMP, NCOREL
       LOGICAL :: EMPTY, FULL
+      LOGICAL :: SHOW_PROGRESS
       CHARACTER          :: RECL
       CHARACTER(LEN=256) :: RECORD
 !-----------------------------------------------
@@ -72,7 +74,9 @@
 !
 !   Entry message
 !
-      WRITE (6, *) 'Loading Configuration Symmetry List File ...'
+      SHOW_PROGRESS = .TRUE.
+      IF (PRESENT(PRINT_PROGRESS)) SHOW_PROGRESS = PRINT_PROGRESS
+      IF (SHOW_PROGRESS) WRITE (6, *) 'Loading Configuration Symmetry List File ...'
 !
 !   Get the list of subshells
 !
@@ -111,10 +115,10 @@
 !
       IF (NW > 1) THEN
          CALL CONVRT (NW, RECORD, LENTH)
-         WRITE (6, *) 'There are '//RECORD(1:LENTH)// &
+         IF (SHOW_PROGRESS) WRITE (6, *) 'There are '//RECORD(1:LENTH)// &
                       ' relativistic subshells;'
       ELSE
-         WRITE (6, *) 'There is 1 relativistic subshell;'
+         IF (SHOW_PROGRESS) WRITE (6, *) 'There is 1 relativistic subshell;'
       ENDIF
 !
 !   Initial allocation for arrays with a dimension dependent
@@ -492,7 +496,7 @@
             IF (IQ(I,J) /= 0) GO TO 23
          END DO
          CALL CONVRT (NP(I), RECORD, LENTH)
-         WRITE (6, *) 'Subshell '//RECORD(1:LENTH)//NH(I)//' is empty', &
+         IF (SHOW_PROGRESS) WRITE (6, *) 'Subshell '//RECORD(1:LENTH)//NH(I)//' is empty', &
             ' in all CSFs; eliminating this', ' subshell from the list;'
          NW = NW - 1
          DO II = I, NW
@@ -526,8 +530,10 @@
 !   All done; report
 !
       CALL CONVRT (NCF, RECORD, LENTH)
-      WRITE (6, *) 'There are '//RECORD(1:LENTH)//' relativistic CSFs;'
-      WRITE (6, *) ' ... load complete;'
+      IF (SHOW_PROGRESS) THEN
+         WRITE (6, *) 'There are '//RECORD(1:LENTH)//' relativistic CSFs;'
+         WRITE (6, *) ' ... load complete;'
+      ENDIF
 !
 !   Debug printout
 !

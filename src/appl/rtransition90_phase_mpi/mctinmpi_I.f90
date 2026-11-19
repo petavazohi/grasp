@@ -7,7 +7,7 @@
       INTEGER :: IOPAR
 !VAST...Dummy argument IOPAR is not referenced in this routine.
       INTEGER, INTENT(IN) :: JKP
-      CHARACTER (LEN = 24), DIMENSION(2) :: NAME
+      CHARACTER (LEN=256), DIMENSION(2) :: NAME
       END SUBROUTINE
       END INTERFACE
       END MODULE

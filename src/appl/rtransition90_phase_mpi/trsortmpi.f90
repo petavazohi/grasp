@@ -43,7 +43,7 @@
       INTEGER, INTENT(IN) :: IBLKI
       INTEGER, INTENT(IN) :: IBLKF
       LOGICAL, INTENT(IN) :: LPRINT
-      CHARACTER, INTENT(IN) :: NAME(2)*24
+      CHARACTER, INTENT(IN) :: NAME(2)*256
 !-----------------------------------------------
 !   L o c a l   P a r a m e t e r s
 !-----------------------------------------------
@@ -308,8 +308,8 @@
 !  some data to later be able to identify the file
 !
       IF (IBLKI==1 .AND. IBLKF==1) THEN
-         J1 = INDEX(NAME(1),' ')
-         J2 = INDEX(NAME(2),' ')
+         J1 = (LEN_TRIM(NAME(1))+1)
+         J2 = (LEN_TRIM(NAME(2))+1)
          OPEN(UNIT=NFILE2,FILE=NAME(1)(1:J1-1)//'.'//NAME(2)(1:J2-1)//'.'//S(&
             KP(JKP))//'T', STATUS='UNKNOWN', FORM='UNFORMATTED', POSITION=&
             'asis')

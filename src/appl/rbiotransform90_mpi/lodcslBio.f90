@@ -31,6 +31,7 @@
       USE IOUNIT_C
       USE BLK_C,            only: NBLOCK,NCFBLK
       USE memory_man
+      USE mpi_C, ONLY: myid
 !-----------------------------------------------
 !   I n t e r f a c e   B l o c k s
 !-----------------------------------------------
@@ -73,7 +74,7 @@
 !
 !   Entry message
 !
-      WRITE (6, *) 'Loading Configuration Symmetry List File ...'
+      IF (myid == 0) WRITE (6, *) 'Loading Configuration Symmetry List File ...'
 !
 !   Get the list of subshells
 !
@@ -112,10 +113,10 @@
 !
       IF (NW > 1) THEN
          CALL CONVRT (NW, RECORD, LENTH)
-         WRITE (6, *) 'There are '//RECORD(1:LENTH)// &
+         IF (myid == 0) WRITE (6, *) 'There are '//RECORD(1:LENTH)// &
                       ' relativistic subshells;'
       ELSE
-         WRITE (6, *) 'There is 1 relativistic subshell;'
+         IF (myid == 0) WRITE (6, *) 'There is 1 relativistic subshell;'
       ENDIF
 !
 !   Initial allocation for arrays with a dimension dependent
@@ -506,7 +507,7 @@
             IF (IQ(I,J) /= 0) GO TO 23
          END DO
          CALL CONVRT (NP(I), RECORD, LENTH)
-         WRITE (6, *) 'Subshell '//RECORD(1:LENTH)//NH(I)//' is empty', &
+         IF (myid == 0) WRITE (6, *) 'Subshell '//RECORD(1:LENTH)//NH(I)//' is empty', &
             ' in all CSFs; eliminating this', ' subshell from the list;'
          NW = NW - 1
          DO II = I, NW
@@ -540,8 +541,10 @@
 !   All done; report
 !
       CALL CONVRT (NCF, RECORD, LENTH)
-      WRITE (6, *) 'There are '//RECORD(1:LENTH)//' relativistic CSFs;'
-      WRITE (6, *) ' ... load complete;'
+      IF (myid == 0) THEN
+         WRITE (6, *) 'There are '//RECORD(1:LENTH)//' relativistic CSFs;'
+         WRITE (6, *) ' ... load complete;'
+      ENDIF
 !
 !   Debug printout
 !

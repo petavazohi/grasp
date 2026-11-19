@@ -57,7 +57,7 @@
 !     ierr is used by cpath calls to sys_*dir routines
 !     ierr2m is used by MPI routines and by 'system' routines
       !...locals - be careful when changing lenidstring !
-      integer, parameter:: lendisk0 = 128, lenidstring = 3
+      integer, parameter:: lendisk0 = 4096, lenidstring = 3
       character(len=lendisk0) disk
       character(len=lenidstring) idstring
       integer   lendisk, i, len_cwd

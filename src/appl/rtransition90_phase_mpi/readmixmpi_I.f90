@@ -4,7 +4,7 @@
 !...Modified by Charlotte Froese Fischer
 !                     Gediminas Gaigalas  10/05/17
       SUBROUTINE readmix (NAME, INPCI, INIT)
-      CHARACTER (LEN = 24), DIMENSION(2) :: NAME
+      CHARACTER (LEN=256), DIMENSION(2) :: NAME
       INTEGER :: INPCI
       INTEGER, INTENT(IN) :: INIT
       END SUBROUTINE

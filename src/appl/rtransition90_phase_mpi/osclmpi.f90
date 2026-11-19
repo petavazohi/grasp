@@ -46,10 +46,10 @@
 !-----------------------------------------------
 !   D u m m y   A r g u m e n t s
 !-----------------------------------------------
-      CHARACTER (LEN = 24), DIMENSION(2), INTENT(INOUT) :: NAME
+      CHARACTER (LEN=256), DIMENSION(2), INTENT(INOUT) :: NAME
       CHARACTER(LEN=3)  ::  idstring
-      CHARACTER (LEN = 128), DIMENSION(2), INTENT(INOUT) :: FULLNAME
-      CHARACTER(LEN=128) :: startdir,tmpdir
+      CHARACTER (LEN=4096), DIMENSION(2), INTENT(INOUT) :: FULLNAME
+      CHARACTER(LEN=4096) :: startdir,tmpdir
 !-----------------------------------------------
 !   L o c a l   P a r a m e t e r s
 !-----------------------------------------------
@@ -163,7 +163,13 @@
 !
 ! read the head of the file of mixing coef. for initial
 !
-         IF (LSAME) FULLNAME(1) = TRIM(FULLNAME(2))//'_CP'
+         IF (LSAME) THEN
+            IF (LEN_TRIM(FULLNAME(2)) + 3 > LEN(FULLNAME(1))) THEN
+               PRINT *, 'Path too long for copied mixing file'
+               CALL MPI_ABORT(MPI_COMM_WORLD, 1, ierr)
+            ENDIF
+            FULLNAME(1) = TRIM(FULLNAME(2))//'_CP'
+         ENDIF
          IF (INPCI == 0) THEN
             OPEN(UNIT=68,FILE=TRIM(FULLNAME(1))//'.cbm',              &
                FORM='UNFORMATTED',STATUS='OLD')
@@ -178,11 +184,13 @@
             STOP
          ENDIF
          READ (68) NELEC, NCFTOTI, NWI, NVECTOTI, NVECSIZI, NBLOCKI
-         WRITE (*, *) '   nelec  = ', my_NELEC
-         WRITE (*, *) '   ncftoti = ', NCFTOTI
-         WRITE (*, *) '   nwi     = ', NWI
-         WRITE (*, *) '   nblocki = ', NBLOCKI
-         WRITE (*, *)
+         IF (myid == 0) THEN
+            WRITE (*, *) '   nelec  = ', my_NELEC
+            WRITE (*, *) '   ncftoti = ', NCFTOTI
+            WRITE (*, *) '   nwi     = ', NWI
+            WRITE (*, *) '   nblocki = ', NBLOCKI
+            WRITE (*, *)
+         ENDIF
 !   lbl
          ICOUNT1 = 0
          CALL LDLBL1 (FULLNAME(1))
@@ -208,11 +216,13 @@
                STOP
             ENDIF
             READ (78) NELEC, NCFTOTF, NWF, NVECTOTF, NVECSIZF, NBLOCKF
-            WRITE (*, *) '   nelec  = ', my_NELEC
-            WRITE (*, *) '   ncftotf = ', NCFTOTF
-            WRITE (*, *) '   nwf     = ', NWF
-            WRITE (*, *) '   nblockf = ', NBLOCKF
-            WRITE (*, *)
+            IF (myid == 0) THEN
+               WRITE (*, *) '   nelec  = ', my_NELEC
+               WRITE (*, *) '   ncftotf = ', NCFTOTF
+               WRITE (*, *) '   nwf     = ', NWF
+               WRITE (*, *) '   nblockf = ', NBLOCKF
+               WRITE (*, *)
+            ENDIF
 !GG  lbl
             IF(IBLKI .EQ. 1) THEN
                CALL LDLBL2 (FULLNAME(2))

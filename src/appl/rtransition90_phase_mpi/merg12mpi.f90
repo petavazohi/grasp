@@ -20,6 +20,7 @@
       USE def_C
       USE orb_C
       USE blk_C
+      USE mpi_C, ONLY: myid
 !-----------------------------------------------
 !   I n t e r f a c e   B l o c k s
 !-----------------------------------------------
@@ -35,7 +36,7 @@
 !-----------------------------------------------
       INTEGER , INTENT(IN) :: NCORER
       INTEGER , INTENT(IN) :: NCORE
-      CHARACTER , INTENT(IN) :: NAME(2)*128
+      CHARACTER , INTENT(IN) :: NAME(2)*4096
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s
 !-----------------------------------------------
@@ -120,7 +121,9 @@
          NEWNP(I) = NPR(I)
          NEWNAK(I) = NAKR(I)
          NEWNH(I) = NHR(I)
-         WRITE (*, *) NEWNP(I), NEWNH(I)
+#ifdef GRASP_OUTPUT_DEBUG
+         WRITE (*, *) 'DBG: rank=', myid, NEWNP(I), NEWNH(I)
+#endif
       END DO
 !
 !   Add the initial state orbitals at the end
@@ -132,7 +135,9 @@
          NEWNP(NEW) = NP(I)
          NEWNAK(NEW) = NAK(I)
          NEWNH(NEW) = NH(I)
-         WRITE (*, *) NEWNP(NEW), NEWNH(NEW), NEW
+#ifdef GRASP_OUTPUT_DEBUG
+         WRITE (*, *) 'DBG: rank=', myid, NEWNP(NEW), NEWNH(NEW), NEW
+#endif
       END DO
 !
 !   Now sort in the orbitals at the end in the right position
@@ -145,7 +150,9 @@
             IF (NEWNP(I)/=NP(J) .OR. NEWNAK(I)/=NAK(J)) CYCLE
             IPI1 = J
          END DO
-         WRITE (*, *) 'i,ipi1', I, IPI1
+#ifdef GRASP_OUTPUT_DEBUG
+         WRITE (*, *) 'DBG: rank=', myid, ' i,ipi1', I, IPI1
+#endif
 
          DO J = 1, NWR
             IPI2 = 0
@@ -153,7 +160,9 @@
                IF (NEWNP(J)/=NP(K) .OR. NEWNAK(J)/=NAK(K)) CYCLE
                IPI2 = K
             END DO
-            WRITE (*, *) 'j,ipi2', J, IPI2
+#ifdef GRASP_OUTPUT_DEBUG
+            WRITE (*, *) 'DBG: rank=', myid, ' j,ipi2', J, IPI2
+#endif
             IF (IPI2 == 0) CYCLE
             IF (IPI1 >= IPI2) CYCLE
             NEW1 = NEWNP(I)
@@ -166,7 +175,9 @@
             NEWNAK(J) = NEW2
             NEWNH(J) = NEW3
             DO M = 1, NEW
-               WRITE (*, *) NEWNP(M), NEWNH(M)
+#ifdef GRASP_OUTPUT_DEBUG
+         WRITE (*, *) 'DBG: rank=', myid, NEWNP(M), NEWNH(M)
+#endif
             END DO
             CYCLE  L193
          END DO
@@ -202,7 +213,7 @@
 !
 !   Now write out all CSFs in the initial and final state list
 !
-      J = INDEX(NAME(1),' ')
+      J = (LEN_TRIM(NAME(1))+1)
       OPEN(UNIT=23, FILE=NAME(1)(1:J-1)//'.c', FORM='FORMATTED', STATUS='OLD', &
          POSITION='asis')
 
@@ -236,7 +247,7 @@
 ! zou
 !     if(NAME(2).EQ.NAME(1)) return
 ! zou
-      J = INDEX(NAME(2),' ')
+      J = (LEN_TRIM(NAME(2))+1)
       OPEN(UNIT=23, FILE=NAME(2)(1:J-1)//'.c', FORM='FORMATTED', STATUS='OLD', &
          POSITION='asis')
 
@@ -270,10 +281,12 @@
       CLOSE(21)
 !
 
-      WRITE (6, *) NBLOCKI
-      WRITE (6, *) (NCFI(I),I=1,NBLOCKI)
-      WRITE (6, *) NBLOCKF
-      WRITE (6, *) (NCFF(I),I=1,NBLOCKF)
+#ifdef GRASP_OUTPUT_DEBUG
+      WRITE (6, *) 'DBG: rank=', myid, ' NBLOCKI=', NBLOCKI
+      WRITE (6, *) 'DBG: rank=', myid, ' NCFI=', (NCFI(I),I=1,NBLOCKI)
+      WRITE (6, *) 'DBG: rank=', myid, ' NBLOCKF=', NBLOCKF
+      WRITE (6, *) 'DBG: rank=', myid, ' NCFF=', (NCFF(I),I=1,NBLOCKF)
+#endif
   301 FORMAT(120(1X,1I2,1A2))
 !
       RETURN

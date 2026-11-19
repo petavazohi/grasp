@@ -4,10 +4,10 @@
 !...Modified by Charlotte Froese Fischer
 !                     Gediminas Gaigalas  10/05/17
       SUBROUTINE oscl (NAME,FULLNAME,tmpdir,startdir,idstring)
-      CHARACTER (LEN = 24), DIMENSION(2), INTENT(INOUT) :: NAME
+      CHARACTER (LEN=256), DIMENSION(2), INTENT(INOUT) :: NAME
       CHARACTER(LEN=3)  ::  idstring
-      CHARACTER (LEN = 128), DIMENSION(2), INTENT(INOUT) :: FULLNAME
-      CHARACTER(LEN=128) :: startdir,tmpdir
+      CHARACTER (LEN=4096), DIMENSION(2), INTENT(INOUT) :: FULLNAME
+      CHARACTER(LEN=4096) :: startdir,tmpdir
       END SUBROUTINE
       END INTERFACE
       END MODULE

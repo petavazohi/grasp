@@ -23,6 +23,7 @@
       USE PRNT_C
       USE SYMA_C
       USE BLK_C
+      USE mpi_C, ONLY: myid
 !-----------------------------------------------
 !   I n t e r f a c e   B l o c k s
 !-----------------------------------------------
@@ -71,7 +72,7 @@
 !
 !   Load data from the  rscf.mix  file
 !
-      WRITE (6, *) 'Loading MIXing Coefficients File ...'
+      IF (myid == 0) WRITE (6, *) 'Loading MIXing Coefficients File ...'
 !
       READ (IK) NB, NCF, NVEC, IATJP, IASPA
       CALL ALLOC (EVAL, NVEC, 'EVAL', 'GETMIX')
@@ -89,7 +90,7 @@
       READ (IK) EAV, (EVAL(I),I=1,NVEC)
       READ (IK) ((EVEC(I + (J - 1)*NCF),I=1,NCF),J=1,NVEC)
 !
-      WRITE (6, *) ' ... load complete;'
+      IF (myid == 0) WRITE (6, *) ' ... load complete;'
 !
 !   Close the  rscf.mix  file
 !

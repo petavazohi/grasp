@@ -80,4 +80,8 @@ add_executable(rtransition_phase_mpi
     biosclmpi.f90
 )
 target_link_libraries_Fortran(rtransition_phase_mpi PUBLIC mcp90 dvd90 rang90 mpiu90 9290 mod)
+target_compile_definitions(rtransition_phase_mpi PRIVATE
+    "$<$<CONFIG:Debug>:GRASP_OUTPUT_DEBUG>")
+set_source_files_properties(biosclmpi.f90 lodrwfimpi.f90 merg12mpi.f90
+    PROPERTIES Fortran_PREPROCESS ON)
 install(TARGETS rtransition_phase_mpi DESTINATION bin/)

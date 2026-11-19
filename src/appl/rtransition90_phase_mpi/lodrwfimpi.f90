@@ -21,6 +21,7 @@
       USE npar_C
       USE biorb_C
       USE wave_C
+      USE mpi_C, ONLY: myid
 !-----------------------------------------------
 !   I n t e r f a c e   B l o c k s
 !-----------------------------------------------
@@ -28,7 +29,7 @@
 !-----------------------------------------------
 !   D u m m y   A r g u m e n t s
 !-----------------------------------------------
-      CHARACTER , INTENT(IN) :: NAME*128
+      CHARACTER , INTENT(IN) :: NAME*4096
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s
 !-----------------------------------------------
@@ -46,7 +47,7 @@
 !
 !   Open the radial wave function file
 !
-      J = INDEX(NAME,' ')
+      J = (LEN_TRIM(NAME)+1)
       OPEN(UNIT=69, FILE=NAME(1:J-1)//'.bw', FORM='UNFORMATTED', STATUS='OLD', &
          POSITION='asis')
 !
@@ -58,9 +59,13 @@
       CON = Z/C
       CON = CON*CON
 !
-      WRITE (*, *) 'NWII', NWII
+#ifdef GRASP_OUTPUT_DEBUG
+      WRITE (*, *) 'DBG: rank=', myid, ' NWII', NWII
+#endif
       DO J = 1, NWII
-         WRITE (*, *) NAKII(J), NPII(J), NHII(J)
+#ifdef GRASP_OUTPUT_DEBUG
+         WRITE (*, *) 'DBG: rank=', myid, NAKII(J), NPII(J), NHII(J)
+#endif
          PFII(:NNNP,J) = 0.0D00
          QFII(:NNNP,J) = 0.0D00
 !

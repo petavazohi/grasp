@@ -28,7 +28,7 @@
 !-----------------------------------------------
 !   D u m m y   A r g u m e n t s
 !-----------------------------------------------
-      CHARACTER , INTENT(IN) :: NAME*128
+      CHARACTER , INTENT(IN) :: NAME*4096
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s
 !-----------------------------------------------
@@ -47,7 +47,7 @@
 !
 !   Open the radial wave function file
 !
-      J = INDEX(NAME,' ')
+      J = (LEN_TRIM(NAME)+1)
       OPEN(UNIT=69, FILE=NAME(1:J-1)//'.bw', FORM='UNFORMATTED', STATUS='OLD', &
          POSITION='asis')
 !

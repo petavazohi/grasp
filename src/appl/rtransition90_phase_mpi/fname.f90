@@ -13,11 +13,12 @@
 !-----------------------------------------------
 !   M o d u l e s
 !-----------------------------------------------
+      USE mpi_C
       IMPLICIT NONE
 !-----------------------------------------------
 !   D u m m y   A r g u m e n t s
 !-----------------------------------------------
-      CHARACTER  :: NAME(2)*24
+      CHARACTER  :: NAME(2)*256
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s
 !-----------------------------------------------
@@ -32,15 +33,19 @@
       READ (*, '(A)') NAME(1)
       WRITE (6, *) ' Name of the Final state'
       READ (*, '(A)') NAME(2)
+      IF (MAXVAL(LEN_TRIM(NAME)) >= LEN(NAME(1))) THEN
+         PRINT *, 'State name exceeds the supported filename length'
+         CALL MPI_ABORT(MPI_COMM_WORLD, 1, ierr)
+      ENDIF
 !
-      J = INDEX(NAME(1),' ')
-      IF (J == 1) THEN
+      J = (LEN_TRIM(NAME(1))+1)
+      IF (J == 1 .OR. NAME(1)(1:1) == ' ') THEN
          WRITE (6, *) ' Names may not start with blanks'
          GO TO 1
       ENDIF
 !
-      J = INDEX(NAME(2),' ')
-      IF (J == 1) THEN
+      J = (LEN_TRIM(NAME(2))+1)
+      IF (J == 1 .OR. NAME(2)(1:1) == ' ') THEN
          WRITE (6, *) ' Names may not start with blanks'
          GO TO 1
       ENDIF

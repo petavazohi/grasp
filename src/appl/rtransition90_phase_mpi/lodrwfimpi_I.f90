@@ -4,7 +4,7 @@
 !...Modified by Charlotte Froese Fischer
 !                     Gediminas Gaigalas  10/05/17
       SUBROUTINE lodrwfi (NAME)
-      CHARACTER (LEN = 128), INTENT(IN) :: NAME
+      CHARACTER (LEN=4096), INTENT(IN) :: NAME
       END SUBROUTINE
       END INTERFACE
       END MODULE

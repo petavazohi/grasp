@@ -4,7 +4,7 @@
 !...Modified by Charlotte Froese Fischer
 !                     Gediminas Gaigalas  10/05/17
       SUBROUTINE trsort (NAME, NFILE, NFILE2, LPRINT, JKP, IBLKI, IBLKF)
-      CHARACTER (LEN = 24), DIMENSION(2), INTENT(IN) :: NAME
+      CHARACTER (LEN=256), DIMENSION(2), INTENT(IN) :: NAME
       INTEGER, INTENT(IN) :: NFILE
       INTEGER, INTENT(IN) :: NFILE2
       LOGICAL, INTENT(IN) :: LPRINT

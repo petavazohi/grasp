@@ -1,4 +1,5 @@
 # Ignore artifacts from Make builds
+
 *.o
 *.mod
 /bin/*
@@ -20,6 +21,11 @@ build-*/
 # Ignore output log files
 *.out
 *.err
+
+venv*
+*.code-workspace
+bin*
+*env*
 
 # Keep case/script directories and their sh* and clean files.
 /grasptest/*

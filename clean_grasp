@@ -1,0 +1,193 @@
+#!/usr/bin/env bash
+# GRASP/GRASPG working-directory cleaner. Only run in a copied test directory.
+set -euo pipefail
+
+usage() {
+  cat <<'TXT'
+Usage: clean_grasp MODULE [--mpi-tmp DIR] [--dry-run] [--include-data] [--yes]
+       clean_grasp --list
+
+Modules (serial and MPI names both accepted):
+  rnucleus       rcsfgenerate   jjgen           rcsfinteract
+  rcsfsplit      rcsfzerofirst  rcsfblock      rcsfmr
+  rangular       rwfnestimate   rmcdhf         rci
+  jj2lsj         coupling       rbiotransform  rtransition
+  rhfs           rhfszeeman     ris4           rdensity
+  mithit         fical          rlevels        rlevelseV
+  rtablevels     rtabtrans      rtabhfs        rseqenergy
+  rseqhfs        rseqtrans      rmixaccumulate rmixextract
+  rwfntotxt      rwfnplot       rwfnrotate     rwfnmchfmcdf
+  hf             rasfsplit      rwfnrelabel    wfnplot
+  rcsfgexpand    graspg         all
+
+Options:
+  --mpi-tmp DIR    MPI rank-folder parent (default: MPI_TMP)
+  --dry-run        Print targets, delete nothing
+  --include-data   ALSO delete module-created data needed by later stages
+                   (e.g. .w, .m, .cm, .bw, .bm, .cbm, isodata)
+  --yes            Required with --include-data (no interactive prompt)
+  --list           Print module names, one per line
+  -h, --help       Show help
+
+Safety:
+  * By default, preserve primary scientific data and input files.
+  * 'all' deletes numbered MPI rank directories and everything inside them.
+  * Other modes remove only matching files inside rank directories.
+  * An MPI scratch directory must be inside the current directory.
+  * Do not run inside a directory containing the ONLY copy of your results.
+TXT
+}
+
+# These names correspond to the GRASP manual's applications and tools.
+modules=(rnucleus rcsfgenerate jjgen rcsfinteract rcsfsplit rcsfzerofirst rcsfblock rcsfmr \
+  rangular rwfnestimate rmcdhf rci jj2lsj coupling rbiotransform rtransition \
+  rhfs rhfszeeman ris4 rdensity mithit fical rlevels rlevelseV rtablevels \
+  rtabtrans rtabhfs rseqenergy rseqhfs rseqtrans rmixaccumulate rmixextract \
+  rwfntotxt rwfnplot rwfnrotate rwfnmchfmcdf hf rasfsplit rwfnrelabel wfnplot \
+  rcsfgexpand graspg all)
+
+list_modules() { printf '%s\n' "${modules[@]}"; }
+
+mode=''; mpi_tmp='MPI_TMP'; dry_run=false; include_data=false; confirmed=false
+while (($#)); do
+  case "$1" in
+    --list) list_modules; exit 0 ;;
+    --mpi-tmp) (($# >= 2)) && [[ -n "${2:-}" ]] || { echo 'Missing --mpi-tmp value' >&2; exit 2; }; mpi_tmp=$2; shift 2 ;;
+    --dry-run) dry_run=true; shift ;;
+    --include-data) include_data=true; shift ;;
+    --yes) confirmed=true; shift ;;
+    -h|--help) usage; exit 0 ;;
+    -*) echo "Unknown option: $1" >&2; exit 2 ;;
+    *) if [[ -n "$mode" ]]; then echo 'Specify exactly one module' >&2; exit 2; fi; mode=$1; shift ;;
+  esac
+done
+[[ -n "$mode" ]] || { usage >&2; exit 2; }
+# Normalize documented executable variants to their common module.
+case "$mode" in
+  rbiotransform_mpi) mode=rbiotransform ;;
+  rtransition_mpi|rtransition_phase|rtransition_phase_mpi) mode=rtransition ;;
+  rhfszeeman95|rhfszeeman95_mpi|hfszeeman95|hfszeeman95_mpi) mode=rhfszeeman ;;
+  rmcdhf_mem|rmcdhf_mpi|rmcdhf_mem_mpi) mode=rmcdhf ;;
+  rangular_mpi) mode=rangular ;;
+  rci_mpi) mode=rci ;;
+  rcsfggenerate_csfg) mode=rcsfgenerate ;;
+  rcsfgexpand_csfg) mode=rcsfgexpand ;;
+  rmcdhf_csfg_mpi) mode=rmcdhf ;;
+  rci_csfg_mpi|rci_block_csfg_mpi) mode=rci ;;
+  rangular_csfg_mpi) mode=rangular ;;
+esac
+valid=false
+for m in "${modules[@]}"; do if [[ "$m" == "$mode" ]]; then valid=true; break; fi; done
+"$valid" || { echo "Unknown module: $mode" >&2; echo 'Use --list for modules' >&2; exit 2; }
+
+if "$include_data" && ! "$dry_run" && ! "$confirmed"; then
+  echo 'For safety, --include-data requires --yes (or use --dry-run).' >&2
+  exit 2
+fi
+
+# Each module lists its own output patterns; data files are separated because
+# other GRASP programs depend on them. Patterns intentionally do NOT use *.log.
+soft=(); data=()
+case "$mode" in
+  rnucleus) data=(isodata) ;;
+  rcsfgenerate|jjgen) soft=(rcsfgenerate.log jjgen.log) ; data=(rcsf.out) ;;
+  rcsfinteract) soft=(rcsfinteract.log) ; data=(rcsf.out) ;;
+  rcsfsplit) soft=(rcsfsplit.log) ; data=(rcsf.out) ;;
+  rcsfzerofirst) soft=(rcsfzerofirst.log) ; data=(rcsf.out) ;;
+  rcsfblock) soft=(rcsfblock.log) ; data=(rcsf.out) ;;
+  rcsfmr) soft=(rcsfmr.log) ; data=(rcsfmr.out) ;;
+  rangular) soft=(rangular.log '*.alog'); data=('mcp.[0-9]*' 'csfg_mcp.[0-9]*') ;;
+  rwfnestimate) soft=(rwfnestimate.log); data=(rwfn.inp) ;;
+  rmcdhf) soft=(rmcdhf.log '*.sum' rmcdhf.sum); data=(rwfn.out rmix.out '*.w' '*.m') ;;
+  rci) soft=('*.csum' '*.clog' rci.log); data=('*.cm' rci.res 'rci.res.*') ;;
+  jj2lsj) soft=('*.uni.lsj.sum' jj2lsj.log); data=('*.lsj.lbl' '*.lsj.c' '*.lsj.j' '*.uni.lsj.lbl') ;;
+  coupling) soft=('*.coup*.sum' coupling.log); data=('*.coup*.lbl') ;;
+  rbiotransform) soft=('*.TB'); data=('*.bw' '*.bm' '*.cbm') ;;
+  rtransition) soft=('*.t' '*.t.lsj' '*.ct' '*.ct.lsj' '*-?T' '*-??T' '*.TB' 'rtransition.log') ;;
+  rhfs) soft=('*.h' '*.ch' '*.hoffd' '*.choffd' 'rhfs.log') ;;
+  rhfszeeman) soft=('*.h' '*.ch' '*.gjhfs' '*.cgjhfs' 'hfszeeman95.log' 'rhfszeeman95.log') ;;
+  ris4) soft=('*.i' '*.ci' 'ris4.log') ;;
+  rdensity) soft=('*.d' 'rdensity.log'); data=('*.nw') ;;
+  mithit) soft=('*.zm' '*.czm' '*.trans' '*.mtrans' '*.hfs.hit.*' '*.hfs.hit.s' '*.hfs.hit.trans' 'mithit.log' '*.s');;
+  fical) soft=('*.fi' '*.cfi' 'fical.log') ;;
+  rlevels|rlevelseV) soft=('rlevels.out' 'rlevelseV.out' 'rlevels.log' 'rlevelseV.log') ;;
+  rtablevels) soft=(rtablevels.out rtablevels.tex rtablevels.txt) ;;
+  rtabtrans) soft=(rtabtrans1.out rtabtrans1.tex rtabtrans2.out rtabtrans2.tex rtabtransE1.out rtabtransE1.tex) ;;
+  rtabhfs) soft=(rtabhfs.out rtabhfs.tex) ;;
+  rseqenergy) soft=(rseqenergy.m rseqenergy.out) ;;
+  rseqhfs) soft=(rseqhfs.m rseqhfs.out) ;;
+  rseqtrans) soft=(rseqtrans.m rseqtrans.out) ;;
+  rmixaccumulate) soft=('rmixaccumulate.log'); data=('rmixaccumulate.out') ;;
+  rmixextract) soft=('rmixextract.log' 'rmixextract.out') ;;
+  rwfntotxt) soft=('rwfntotxt.log'); data=('rwfntotxt.out') ;;
+  rwfnplot) soft=('rwfnplot.log'); data=('rwfnplot.m') ;;
+  rwfnrotate) soft=('rwfnrotate.log'); data=('rwfnrotate.out') ;;
+  rwfnmchfmcdf) soft=('rwfnmchfmcdf.log'); data=(rwfn.out) ;;
+  hf) soft=('hf.log'); data=(wfn.out) ;;
+  rasfsplit) soft=('rasfsplit.log'); data=('rasfsplit.out') ;;
+  rwfnrelabel) soft=('rwfnrelabel.log'); data=('rwfnrelabel.out') ;;
+  wfnplot) soft=('wfnplot.log'); data=('wfnplot.m') ;;
+  rcsfgexpand) soft=('rcsfgexpand_csfg.log'); data=(rcsf.out) ;;
+  graspg) soft=('csfg.log' 'rcsfg.log' 'rci_csfg.log' 'rmcdhf_csfg.log'); data=('csfg_mcp.[0-9]*') ;;
+  all)
+    soft=('*.h' '*.ch' '*.hoffd' '*.choffd' '*.gjhfs' '*.cgjhfs' '*.t' '*.t.lsj' '*.ct' '*.ct.lsj' '*-?T' '*-??T' '*.TB' '*.i' '*.ci' '*.fi' '*.cfi' '*.d' '*.zm' '*.czm' '*.trans' '*.mtrans' '*.hfs.hit.*' '*.s' '*.png' \
+      '*.sum' '*.csum' '*.clog' '*.alog' 'rangular.log' 'rmcdhf.log' 'rci.log' 'rhfs.log' 'ris4.log' 'rdensity.log' 'mithit.log' 'rtransition.log' 'hfszeeman95.log' 'rhfszeeman95.log' \
+      'rcsfgenerate.log' 'rlevels.out' 'rlevelseV.out')
+    data=(isodata rcsf.out rwfn.inp rwfn.out rmix.out '*.c' '*.w' '*.m' '*.cm' '*.bw' '*.bm' '*.cbm' '*.nw' 'mcp.[0-9]*' 'csfg_mcp.[0-9]*' rci.res 'rci.res.*') ;;
+esac
+
+# A few patterns, such as '*.s', '*.sum' and '*.m', can be broad. 'all' remains
+# conservative by default and deletes primary data only with --include-data.
+patterns=("${soft[@]}")
+if "$include_data"; then patterns+=("${data[@]}"); fi
+
+# Check scratch path BEFORE modifying anything.
+cwd_real=$(pwd -P)
+if [[ -L "$mpi_tmp" ]]; then echo "Refusing symlink scratch path: $mpi_tmp" >&2; exit 2; fi
+scratch=''
+if [[ -d "$mpi_tmp" ]]; then
+  scratch=$(realpath -e -- "$mpi_tmp")
+  case "$scratch" in
+    "$cwd_real"/*) ;;
+    *) echo "MPI scratch directory must be inside current working directory: $scratch" >&2; exit 2 ;;
+  esac
+fi
+
+matches() {
+  local basename=$1 pattern
+  for pattern in "${patterns[@]}"; do
+    if [[ "$basename" == $pattern ]]; then return 0; fi
+  done
+  return 1
+}
+remove_file() {
+  local f=$1
+  if "$dry_run"; then printf '[dry-run] file: %s\n' "$f";
+  else printf 'Remove: %s\n' "$f"; rm -f -- "$f"; fi
+}
+remove_dir() {
+  local d=$1
+  if "$dry_run"; then printf '[dry-run] directory: %s\n' "$d";
+  else printf 'Remove directory: %s\n' "$d"; rm -rf -- "$d"; fi
+}
+
+printf 'Module: %s | MPI scratch: %s | include-data: %s | dry-run: %s\n' "$mode" "$mpi_tmp" "$include_data" "$dry_run"
+if ((${#patterns[@]} == 0)); then
+  echo 'No safe output patterns are documented for this module; nothing selected.'
+fi
+while IFS= read -r -d '' f; do
+  if matches "${f##*/}"; then remove_file "$f"; fi
+done < <(find . -mindepth 1 -maxdepth 1 -type f -print0)
+
+if [[ -n "$scratch" ]]; then
+  while IFS= read -r -d '' rank_dir; do
+    if [[ "$mode" == all ]]; then
+      remove_dir "$rank_dir"
+    else
+      while IFS= read -r -d '' f; do
+        if matches "${f##*/}"; then remove_file "$f"; fi
+      done < <(find "$rank_dir" -type f -print0)
+    fi
+  done < <(find "$scratch" -mindepth 1 -maxdepth 1 -type d -regextype posix-extended -regex '.*/[0-9]+' -print0)
+fi
+printf 'Cleanup complete%s.\n' "$(if "$dry_run"; then printf ' (dry run)'; fi)"

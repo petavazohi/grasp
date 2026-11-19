@@ -26,6 +26,7 @@
       USE npar_C
       USE sbdat_C,         ONLY: kamax, nshlff, nshlpff
       USE wave_C,          ONLY: pfff, qfff, pzff, mfff
+      USE mpi_C,           ONLY: myid
 !-----------------------------------------------
 !   I n t e r f a c e   B l o c k s
 !-----------------------------------------------
@@ -59,7 +60,7 @@
 !
 !   Write entry message
 !
-      WRITE (6, *) 'Loading Radial WaveFunction File for final state...'
+      IF (myid == 0) WRITE (6, *) 'Loading Radial WaveFunction File for final state...'
 !
 !   Open the radial wave function file
 !
@@ -168,7 +169,7 @@
          GO TO 5
       ENDIF
 !
-      WRITE (6, *) ' ... load complete;'
+      IF (myid == 0) WRITE (6, *) ' ... load complete;'
 !
     5 CONTINUE
       CLOSE(21)

@@ -23,7 +23,7 @@
 !-----------------------------------------------
 !   D u m m y   A r g u m e n t s
 !-----------------------------------------------
-      CHARACTER, INTENT(IN) :: NAME*128
+      CHARACTER, INTENT(IN) :: NAME*4096
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s
 !-----------------------------------------------
@@ -34,7 +34,7 @@
 !
 !   Check the first record of the file; if not as expected, try again
 !
-      J = INDEX(NAME,' ')
+      J = (LEN_TRIM(NAME)+1)
       OPEN (UNIT = 31,FILE=NAME(1:J-1)//'.lsj.lbl',FORM='FORMATTED',  &
            STATUS='OLD',IOSTAT = IOPEN_STATUS1)
       IF(IOPEN_STATUS1 == 0) THEN

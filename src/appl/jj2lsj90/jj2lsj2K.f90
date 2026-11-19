@@ -54,6 +54,7 @@
 !  Set up the table of logarithms of factorials
       call factt
 !
+      CALL setcon ! Added by Pedram Tavadze to remove the IEEE divid by zero warnings. 
       CALL setiso('isodata')
       CALL jj2lsj
 !

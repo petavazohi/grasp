@@ -45,10 +45,10 @@
 !-----------------------------------------------
       INTEGER :: NTEST,NCOUNT1,ILBL,lenperm,lentmp, iii
       LOGICAL :: YES
-      CHARACTER, DIMENSION(2) :: NAME*24
-      CHARACTER, DIMENSION(2) :: FULLNAME*128
+      CHARACTER, DIMENSION(2) :: NAME*256
+      CHARACTER, DIMENSION(2) :: FULLNAME*4096
       CHARACTER(LEN=3)  ::  idstring
-      CHARACTER(LEN=128) :: ISOFILE,startdir,permdir,tmpdir
+      CHARACTER(LEN=4096) :: ISOFILE,startdir,permdir,tmpdir
 !-----------------------------------------------
 !
 !=======================================================================
@@ -57,12 +57,18 @@
       CALL startmpi2 (myid, nprocs, host, lenhost, ncount1,           &
                       startdir, permdir, tmpdir, 'RTRANSITION_PHASE_MPI')
       WRITE (idstring, '(I3.3)') myid
-      print*, tmpdir , ' = tmpdir'
+#ifdef GRASP_OUTPUT_DEBUG
+      PRINT *, 'DBG: rank=', myid, ' tmpdir=', tmpdir
+#endif
 
       lenperm = LEN_TRIM (permdir)
       lentmp = LEN_TRIM (tmpdir)
 
 !=======================================================================
+      IF (LEN_TRIM(startdir) + 8 > LEN(ISOFILE)) THEN
+         PRINT *, 'Path too long for isodata: ', TRIM(startdir)
+         CALL MPI_ABORT(MPI_COMM_WORLD, 1, ierr)
+      ENDIF
       ISOFILE = trim(startdir)//'/isodata'
       NTEST = 1001
 
@@ -120,7 +126,12 @@
 !   Obtain the names of the initial and final state files
 !
       IF (myid .EQ. 0) CALL FNAME(NAME)
-      CALL MPI_Bcast (NAME,48,MPI_CHARACTER,0,MPI_COMM_WORLD,ierr)
+      CALL MPI_Bcast (NAME,512,MPI_CHARACTER,0,MPI_COMM_WORLD,ierr)
+      IF (LEN_TRIM(startdir) + 1 + MAXVAL(LEN_TRIM(NAME)) > &
+          LEN(FULLNAME(1)) - 9) THEN
+         PRINT *, 'State path too long: ', TRIM(startdir)
+         CALL MPI_ABORT(MPI_COMM_WORLD, 1, ierr)
+      ENDIF
       FULLNAME(1) = TRIM(startdir) // '/' // TRIM(NAME(1))
       FULLNAME(2) = TRIM(startdir) // '/' // TRIM(NAME(2))
 !
@@ -128,10 +139,10 @@
 !   .csl  files. These files are then merged to one file.
 !
 !cjb print FULLNAME1= FULLNAME2=
-      IF (myid .EQ. 0) then
-        print*,"FULLNAME1=",FULLNAME(1)
-        print*,"FULLNAME2=",FULLNAME(2)
-      end if
+#ifdef GRASP_OUTPUT_DEBUG
+      PRINT *, 'DBG: rank=', myid, ' FULLNAME1=', FULLNAME(1)
+      PRINT *, 'DBG: rank=', myid, ' FULLNAME2=', FULLNAME(2)
+#endif
 
       CALL MRGCSL (FULLNAME)
 !

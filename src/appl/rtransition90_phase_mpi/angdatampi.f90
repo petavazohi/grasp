@@ -28,7 +28,7 @@
       INTEGER  :: JKP
       INTEGER, INTENT(IN) :: NFILE2
       LOGICAL, INTENT(OUT) :: AVAIL
-      CHARACTER, INTENT(INOUT) :: NAME(2)*24
+      CHARACTER, INTENT(INOUT) :: NAME(2)*256
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s
 !-----------------------------------------------
@@ -57,13 +57,15 @@
       S(8) = '+8'
       S(9) = '+9'
 
-      J1 = INDEX(NAME(1),' ')
-      J2 = INDEX(NAME(2),' ')
+      J1 = (LEN_TRIM(NAME(1))+1)
+      J2 = (LEN_TRIM(NAME(2))+1)
       INQUIRE(FILE=NAME(1)(1:J1-1)//'.'//NAME(2)(1:J2-1)//'.'//S(KP(JKP))//'T'&
          , EXIST=FOUND)
       IF (.NOT.FOUND) THEN
-         WRITE (6, *)
-         WRITE (6, *) ' Angular file not available'
+         IF (myid == 0) THEN
+            WRITE (6, *)
+            WRITE (6, *) ' Angular file not available'
+         ENDIF
          AVAIL = .FALSE.
          RETURN
       ELSE
@@ -76,13 +78,13 @@
          READ (NFILE2) IBLKI,IBLKF,NWD,NKPD,nprocsd,myidd
          IF (.NOT.(NWD==NW .AND. NKPD==NKP                          &
              .AND.nprocsd.EQ.nprocs.AND.myidd.EQ.myid)) THEN
-            WRITE (6, *) ' Angular file not appropriate'
+            WRITE (6, *) ' Angular file not appropriate on rank ', myid
             AVAIL = .FALSE.
             CLOSE(NFILE2, STATUS='DELETE')
             RETURN
          ELSE
             REWIND (NFILE2)
-            WRITE (6, *) ' Angular data read from file'
+            IF (myid == 0) WRITE (6, *) ' Angular data read from file'
             AVAIL = .TRUE.
          ENDIF
       ENDIF

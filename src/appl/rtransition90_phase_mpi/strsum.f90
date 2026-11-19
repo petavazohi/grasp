@@ -34,7 +34,7 @@
 !-----------------------------------------------
       INTEGER, INTENT(IN) :: INPCI
       INTEGER :: ILBL
-      CHARACTER, INTENT(IN) :: NAME(2)*24
+      CHARACTER, INTENT(IN) :: NAME(2)*256
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s
 !-----------------------------------------------
@@ -43,8 +43,8 @@
 !-----------------------------------------------
 
 
-      I = INDEX(NAME(1),' ')
-      J = INDEX(NAME(2),' ')
+      I = (LEN_TRIM(NAME(1))+1)
+      J = (LEN_TRIM(NAME(2))+1)
       IF(ILBL == 0) THEN
          IF (INPCI == 0) THEN
             OPEN(UNIT=24,FILE=NAME(1)(1:I-1)//'.'//NAME(2)(1:J-1)//'.ct',FORM=&

@@ -27,12 +27,13 @@
       USE iq_I
       USE lodcsl_I
       USE openfl_I
+      USE mpi_C
       IMPLICIT NONE
 !-----------------------------------------------
 !   D u m m y   A r g u m e n t s
 !-----------------------------------------------
       INTEGER :: ncorer
-      CHARACTER(LEN=128) :: name
+      CHARACTER(LEN=4096) :: name
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s
 !-----------------------------------------------
@@ -41,9 +42,17 @@
 !
 !   Check the first record of the file; if not as expected, try again
 !
-      J = INDEX(NAME,' ')
+      J = (LEN_TRIM(NAME)+1)
+      IF (J == 1) THEN
+         PRINT *, 'Missing state name for configuration file'
+         CALL MPI_ABORT(MPI_COMM_WORLD, 1, ierr)
+      ENDIF
       OPEN (UNIT = 21,FILE=NAME(1:J-1)//'.c',FORM='FORMATTED',          &
-     &     STATUS='OLD')
+     &     STATUS='OLD',IOSTAT=IOS)
+      IF (IOS /= 0) THEN
+         PRINT *, 'Cannot open initial configuration: ', TRIM(NAME)//'.c'
+         CALL MPI_ABORT(MPI_COMM_WORLD, 1, ierr)
+      ENDIF
 
       READ (21,'(1A15)',IOSTAT = IOS) RECORD
       IF ((IOS .NE. 0) .OR.                                             &
@@ -55,7 +64,7 @@
 !
 !   Load data from the  .csl  file
 !
-      CALL LODCSL (NCORE)
+      CALL LODCSL (NCORE, myid == 0)
 !
 !   Close the  .csl  file
 !
