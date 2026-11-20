@@ -36,7 +36,7 @@
 !   D u m m y   A r g u m e n t s
 !-----------------------------------------------
       INTEGER, INTENT(IN) :: NTESTG
-      CHARACTER, INTENT(IN) :: NAME*128
+      CHARACTER, INTENT(IN) :: NAME*4096
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s
 !-----------------------------------------------

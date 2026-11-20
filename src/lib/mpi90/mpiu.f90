@@ -60,7 +60,7 @@
                !Year Month Day Universal Hour Minute Sesond Millisecond
       integer lenstart, lenperm, lentmp, ncount_rate, ncount_max
 ! For printing
-      CHARACTER(LEN=80) :: msg
+      CHARACTER(LEN=8192) :: msg
 
 !=======================================================================
 !  Get processor info: myid, nprocs, host name; and print
@@ -114,7 +114,7 @@
       IF (myid .EQ. 0) THEN
          PRINT *
          PRINT *, 'Serial I/O Dir (node-0 only):'
-         PRINT *, '  ' // host(1:lenhost) // ': ' // permdir(1:lenperm)
+         WRITE (*,'(A)') '  ' // host(1:lenhost) // ': ' // permdir(1:lenperm)
       ENDIF
 
       IF (myid .EQ. 0) THEN
@@ -259,13 +259,13 @@
          call MPI_Send (msg, msgLength, MPI_CHARACTER, 0, myid+nprocs, &
                         MPI_COMM_WORLD, ierr)   ! Send msg
       else
-         print *, msg(1:msgLength)      ! msg from node 0 itself
+         write (*,'(A)') msg(1:msgLength) ! msg from node 0 itself
          do inID = 1, nprocs - 1
             call MPI_Recv (msgLength, 1, MPI_INTEGER, inID, &
                            inID, MPI_COMM_WORLD, istat, ierr)
             call MPI_Recv (msg, msgLength, MPI_CHARACTER, inID, &
                            inID+nprocs, MPI_COMM_WORLD, istat, ierr)
-            print *, msg(1:msgLength)
+            write (*,'(A)') msg(1:msgLength)
          enddo
       endif
 

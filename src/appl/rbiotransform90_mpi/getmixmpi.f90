@@ -33,7 +33,7 @@
 !-----------------------------------------------
       INTEGER, INTENT(IN) :: INPCI
       INTEGER, INTENT(IN) :: IBLK
-      CHARACTER, INTENT(IN) :: NAME*128
+      CHARACTER, INTENT(IN) :: NAME*4096
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s
 !-----------------------------------------------

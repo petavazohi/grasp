@@ -63,11 +63,12 @@
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s 
 !-----------------------------------------------
-      INTEGER :: I, J, L, KT, IPT, IC, IR, ISPARC, ITJPOC&
+      INTEGER :: I, J, L, KT, IPT, IC, LCNUM, IR, ISPARC, ITJPOC&
          , ITJPOR, IDIFF, IA, IB, K, KK, LOC1, LOC2, II, JJ, JJII, &
          NLOW, NSTART, NSTOP, NUMBER, NUPP, PHASE, &
          IC_FIRST, IC_STRIDE
       LOGICAL :: DEBUG_SERIAL
+      CHARACTER :: CNUM*11
       INTEGER, DIMENSION(NVEC) :: NSORT, NEWSORT 
       REAL(DOUBLE) :: EAU, FACTOR
       REAL(DOUBLE), DIMENSION(NNNW) :: TSHELL 
@@ -160,6 +161,11 @@
       ENDIF
       IF (myid == 0) WRITE (ISTDE, *) 'Calculating CSF columns ...'
       DO IC = IC_FIRST,NCF,IC_STRIDE
+!
+        IF (MOD(IC,100) == 0) THEN
+           CALL CONVRT (IC,CNUM,LCNUM)
+           WRITE (ISTDE, *) 'Column '//CNUM(1:LCNUM)//' complete;'
+        ENDIF
 !
         DO IR = 1,NCF
 !

@@ -25,6 +25,7 @@
                                  IKAPPA,NAKINVII,NAKINVFF,NLMAX,       &
                                  NSHLPII,NSHLPFF,NSHLPPII,NSHLPPFF,KAMAX
       USE orbord_C
+      USE mpi_C, ONLY: myid
 !-----------------------------------------------
 !   I n t e r f a c e   B l o c k s
 !-----------------------------------------------
@@ -266,9 +267,9 @@
 !w      nordff = nordii
 
       IF (NORDII == 0) THEN
-         WRITE (*, *) ' Normal orbital ordering'
+         IF (myid == 0) WRITE (*, *) ' Normal orbital ordering'
       ELSE
-         WRITE (*, *) ' Reverse orbital ordering'
+         IF (myid == 0) WRITE (*, *) ' Reverse orbital ordering'
       ENDIF
 
 !      WRITE (*, *) '*****************'

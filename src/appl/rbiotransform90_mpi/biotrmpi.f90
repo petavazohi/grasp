@@ -77,9 +77,9 @@
       LOGICAL :: YES
       CHARACTER, DIMENSION(2) :: NAME*24
       CHARACTER(LEN=3)  ::  idstring
-      CHARACTER(LEN=128) :: ISOFILE
-      CHARACTER(LEN=128), DIMENSION(2) :: FULLNAME(2)
-      CHARACTER (LEN = 128) :: startdir,permdir,tmpdir
+      CHARACTER(LEN=4096) :: ISOFILE
+      CHARACTER(LEN=4096), DIMENSION(2) :: FULLNAME(2)
+      CHARACTER (LEN = 4096) :: startdir,permdir,tmpdir
 !-----------------------------------------------
 !
 !=======================================================================

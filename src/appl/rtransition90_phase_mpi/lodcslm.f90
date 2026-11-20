@@ -24,6 +24,7 @@
       USE orb_C
       USE STAT_C
       USE TERMS_C
+      USE mpi_C, ONLY: myid
 !-----------------------------------------------
 !   I n t e r f a c e   B l o c k s
 !-----------------------------------------------
@@ -106,7 +107,7 @@
 !         WRITE (6, *) ' there are '//RECORD(1:LENTH)//&
 !            ' relativistic subshells;'
       ELSE
-         WRITE (6, *) ' there is 1 relativistic subshell;'
+         IF (myid == 0) WRITE (6, *) ' there is 1 relativistic subshell;'
       ENDIF
 !
 !   Initial allocation for arrays with a dimension dependent
@@ -484,9 +485,11 @@
             IF (IQ(I,J) /= 0) GO TO 23
          END DO
          CALL CONVRT (NP(I), RECORD, LENTH)
-         WRITE (6, *) 'Subshell '//RECORD(1:LENTH)//NH(I)//' is empty'
-         WRITE (6, *) ' in all CSFs; eliminating this'
-         WRITE (6, *) ' subshell from the list;'
+         IF (myid == 0) THEN
+            WRITE (6, *) 'Subshell '//RECORD(1:LENTH)//NH(I)//' is empty'
+            WRITE (6, *) ' in all CSFs; eliminating this'
+            WRITE (6, *) ' subshell from the list;'
+         ENDIF
          NW = NW - 1
          DO II = I, NW
             NP(II) = NP(II+1)

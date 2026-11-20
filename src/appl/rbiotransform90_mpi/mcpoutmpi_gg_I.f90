@@ -5,7 +5,7 @@
 !                     Gediminas Gaigalas  10/05/17
       SUBROUTINE mcpout (NAME, startdir,IK, NTESTG, INPCI)
       CHARACTER (LEN = 24), INTENT(IN) :: NAME
-      CHARACTER (LEN = 128) :: startdir
+      CHARACTER (LEN = 4096) :: startdir
       INTEGER, INTENT(IN) :: IK
       INTEGER, INTENT(IN) :: NTESTG
       INTEGER :: INPCI

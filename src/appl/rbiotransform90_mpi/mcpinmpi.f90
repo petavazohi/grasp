@@ -59,7 +59,7 @@
 !   D u m m y   A r g u m e n t s
 !-----------------------------------------------
       CHARACTER(LEN=24), INTENT(IN)  :: name
-      CHARACTER(LEN=128), INTENT(IN) :: startdir
+      CHARACTER(LEN=4096), INTENT(IN) :: startdir
       INTEGER, INTENT(IN) :: ik, ntestg, inpci
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s

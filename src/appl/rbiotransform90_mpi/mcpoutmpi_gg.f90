@@ -58,7 +58,7 @@
       INTEGER, INTENT(IN) :: NTESTG
       INTEGER  :: INPCI
       CHARACTER  :: NAME*24
-      CHARACTER  :: startdir*128
+      CHARACTER  :: startdir*4096
 !-----------------------------------------------
 !   L o c a l   P a r a m e t e r s
 !-----------------------------------------------
@@ -136,6 +136,11 @@
 !   in the list of NCF configurations
 !
          DO JA = myid+NCF0,NCFBLK(IBLK),nprocs
+            IF (MOD(JA,100)==0 .AND. IK==1) THEN
+               WRITE (*, *) ' JA1 =', JA, JA - NCF0 + 1
+            ELSE IF (MOD(JA,100)==0 .AND. IK==2) THEN
+               WRITE (*, *) ' JA2 =', JA, JA - NCF0 + 1
+            ENDIF
 !
             DO JB = NCF0, NCFBLK(IBLK)
 !

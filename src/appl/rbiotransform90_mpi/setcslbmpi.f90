@@ -22,13 +22,13 @@
 !   D u m m y   A r g u m e n t s
 !-----------------------------------------------
       INTEGER  :: NCORE, IGG
-      CHARACTER, INTENT(IN) :: NAME*128
+      CHARACTER, INTENT(IN) :: NAME*4096
 !-----------------------------------------------
 !   L o c a l   V a r i a b l e s
 !-----------------------------------------------
       INTEGER :: K, IERR, IOS
       LOGICAL :: FOUND
-      CHARACTER :: FILNAM*256, RECORD*15, DEFNAM*11, FORM*11, STATUS*3
+      CHARACTER :: FILNAM*4096, RECORD*15, DEFNAM*11, FORM*11, STATUS*3
 !
 !
 !   The  .csl  file is FORMATTED; it must exist
