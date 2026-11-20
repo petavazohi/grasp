@@ -20,7 +20,6 @@
       USE def_C
       USE orb_C
       USE blk_C
-      USE mpi_C, ONLY: myid
 !-----------------------------------------------
 !   I n t e r f a c e   B l o c k s
 !-----------------------------------------------
@@ -121,9 +120,6 @@
          NEWNP(I) = NPR(I)
          NEWNAK(I) = NAKR(I)
          NEWNH(I) = NHR(I)
-#ifdef GRASP_OUTPUT_DEBUG
-         WRITE (*, *) 'DBG: rank=', myid, NEWNP(I), NEWNH(I)
-#endif
       END DO
 !
 !   Add the initial state orbitals at the end
@@ -135,9 +131,6 @@
          NEWNP(NEW) = NP(I)
          NEWNAK(NEW) = NAK(I)
          NEWNH(NEW) = NH(I)
-#ifdef GRASP_OUTPUT_DEBUG
-         WRITE (*, *) 'DBG: rank=', myid, NEWNP(NEW), NEWNH(NEW), NEW
-#endif
       END DO
 !
 !   Now sort in the orbitals at the end in the right position
@@ -150,9 +143,6 @@
             IF (NEWNP(I)/=NP(J) .OR. NEWNAK(I)/=NAK(J)) CYCLE
             IPI1 = J
          END DO
-#ifdef GRASP_OUTPUT_DEBUG
-         WRITE (*, *) 'DBG: rank=', myid, ' i,ipi1', I, IPI1
-#endif
 
          DO J = 1, NWR
             IPI2 = 0
@@ -160,9 +150,6 @@
                IF (NEWNP(J)/=NP(K) .OR. NEWNAK(J)/=NAK(K)) CYCLE
                IPI2 = K
             END DO
-#ifdef GRASP_OUTPUT_DEBUG
-            WRITE (*, *) 'DBG: rank=', myid, ' j,ipi2', J, IPI2
-#endif
             IF (IPI2 == 0) CYCLE
             IF (IPI1 >= IPI2) CYCLE
             NEW1 = NEWNP(I)
@@ -175,9 +162,6 @@
             NEWNAK(J) = NEW2
             NEWNH(J) = NEW3
             DO M = 1, NEW
-#ifdef GRASP_OUTPUT_DEBUG
-         WRITE (*, *) 'DBG: rank=', myid, NEWNP(M), NEWNH(M)
-#endif
             END DO
             CYCLE  L193
          END DO
@@ -281,12 +265,6 @@
       CLOSE(21)
 !
 
-#ifdef GRASP_OUTPUT_DEBUG
-      WRITE (6, *) 'DBG: rank=', myid, ' NBLOCKI=', NBLOCKI
-      WRITE (6, *) 'DBG: rank=', myid, ' NCFI=', (NCFI(I),I=1,NBLOCKI)
-      WRITE (6, *) 'DBG: rank=', myid, ' NBLOCKF=', NBLOCKF
-      WRITE (6, *) 'DBG: rank=', myid, ' NCFF=', (NCFF(I),I=1,NBLOCKF)
-#endif
   301 FORMAT(120(1X,1I2,1A2))
 !
       RETURN

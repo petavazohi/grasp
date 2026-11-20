@@ -62,7 +62,7 @@
 !   L o c a l   V a r i a b l e s
 !-----------------------------------------------
       INTEGER :: NTESTL, NTEST, NFOUND, K, IA, IB, IFIRST, IELMNT, IVAL, ILEFT&
-         , IVEC, IVAL_TRUNC, IVAL_ROUND
+         , IVEC
       REAL(DOUBLE), DIMENSION(NCSF,NCIV) :: CIOUTtmp
       REAL(DOUBLE) :: CONSTN
 !-----------------------------------------------
@@ -99,19 +99,7 @@
 
       DO IELMNT = 1, NFOUND
 ! Bug 2011-08-18 Per Jonsson        IVAL = CNN(IFIRST-1+IELMNT)
-         IVAL_ROUND = IDNINT(CNN(IFIRST-1+IELMNT))
-#ifdef GRASP_OUTPUT_DEBUG
-         IVAL_TRUNC = INT(CNN(IFIRST-1+IELMNT))
-         IF (IVAL_TRUNC /= IVAL_ROUND) THEN
-            WRITE (6,'(A,I0,A,ES25.17E3,7(A,I0))') &
-               'WARNING [TIINIG_MPI] rank=', myid, &
-               ' CNN value=', CNN(IFIRST-1+IELMNT), &
-               ' INT=', IVAL_TRUNC, ' IDNINT=', IVAL_ROUND, &
-               ' IFIRST=', IFIRST, ' IELMNT=', IELMNT, &
-               ' I=', I, ' L=', L, ' K=', K
-         ENDIF
-#endif
-         IVAL = IVAL_ROUND
+         IVAL = IDNINT(CNN(IFIRST-1+IELMNT))
          CONSTN = CONST**IVAL
          ILEFT = JANN(IFIRST - 1 + IELMNT)
          CIOUT(ILEFT,:NCIV) = CONSTN*CIIN(ILEFT,:NCIV)

@@ -84,8 +84,4 @@ add_executable(rbiotransform_mpi
     biotrmpi.f90
 )
 target_link_libraries_Fortran(rbiotransform_mpi PUBLIC rang90 mpiu90 9290 mod)
-target_compile_definitions(rbiotransform_mpi PRIVATE
-    "$<$<CONFIG:Debug>:GRASP_OUTPUT_DEBUG>")
-set_source_files_properties(biotrmpi.f90 mcpoutmpi_gg.f90 tiinigmpi.f90
-    radfilempi.f90 PROPERTIES Fortran_PREPROCESS ON)
 install(TARGETS rbiotransform_mpi DESTINATION bin/)

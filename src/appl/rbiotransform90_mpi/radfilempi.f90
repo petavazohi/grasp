@@ -18,7 +18,6 @@
       USE grid_C
       USE orb_C
       USE wave_C
-      USE mpi_C, ONLY: myid
 !-----------------------------------------------
 !   I n t e r f a c e   B l o c k s
 !-----------------------------------------------
@@ -38,9 +37,6 @@
          'UNKNOWN', POSITION='asis')
 
       WRITE (30) 'G92RWF'
-#ifdef GRASP_OUTPUT_DEBUG
-      WRITE (*, *) 'DBG: rank=', myid, ' NWII', NWII
-#endif
       DO K = 1, NWII
          WRITE (30) NPII(K), NAKII(K), EII(K), MFII(K)
          WRITE (30) PZII(K), (PFII(I,K),I=1,MFII(K)), (QFII(I,K),I=1,MFII(K))
@@ -54,9 +50,6 @@
          'UNKNOWN', POSITION='asis')
 
       WRITE (30) 'G92RWF'
-#ifdef GRASP_OUTPUT_DEBUG
-      WRITE (*, *) 'DBG: rank=', myid, ' NWFF', NWFF
-#endif
       DO K = 1, NWFF
          WRITE (30) NPFF(K), NAKFF(K), EFF(K), MFFF(K)
          WRITE (30) PZFF(K),(PFFF(I,K),I=1,MFFF(K)),(QFFF(I,K),I=1,MFFF(K))

@@ -88,9 +88,6 @@
       CALL startmpi2 (myid, nprocs, host, lenhost, ncount1,            &
                         startdir, permdir, tmpdir, 'RBIOTRANSFORM_MPI')
       WRITE (idstring, '(I3.3)') myid
-#ifdef GRASP_OUTPUT_DEBUG
-      PRINT *, 'DBG: rank=', myid, ' tmpdir=', tmpdir
-#endif
 
       ISOFILE = trim(startdir)//'/isodata'
       lenperm = LEN_TRIM (permdir)
@@ -168,17 +165,8 @@
 !
       if (myid .eq. 0) CALL FNAME (NAME)
       CALL MPI_Bcast (NAME,48,MPI_CHARACTER,0,MPI_COMM_WORLD,ierr)
-#ifdef GRASP_OUTPUT_DEBUG
-      PRINT *, 'DBG: myid=',myid, ' name(1)=', name(1)
-      PRINT *, 'DBG: myid=',myid, ' name(2)=', name(2)
-#endif
       FULLNAME(1) = TRIM(startdir) // '/' // TRIM(NAME(1))
       FULLNAME(2) = TRIM(startdir) // '/' // TRIM(NAME(2))
-#ifdef GRASP_OUTPUT_DEBUG
-      PRINT *, 'DBG: myid=',myid, ' startdir =', startdir
-      PRINT *, 'DBG: myid=',myid, ' fullname(1)=', fullname(1)
-      PRINT *, 'DBG: myid=',myid, ' fullname(2)=', fullname(2)
-#endif
 !
 !   Open, check, load data from and close the initial state CSL file.
 !

@@ -21,7 +21,6 @@
       USE npar_C
       USE biorb_C
       USE wave_C
-      USE mpi_C, ONLY: myid
 !-----------------------------------------------
 !   I n t e r f a c e   B l o c k s
 !-----------------------------------------------
@@ -59,13 +58,7 @@
       CON = Z/C
       CON = CON*CON
 !
-#ifdef GRASP_OUTPUT_DEBUG
-      WRITE (*, *) 'DBG: rank=', myid, ' NWII', NWII
-#endif
       DO J = 1, NWII
-#ifdef GRASP_OUTPUT_DEBUG
-         WRITE (*, *) 'DBG: rank=', myid, NAKII(J), NPII(J), NHII(J)
-#endif
          PFII(:NNNP,J) = 0.0D00
          QFII(:NNNP,J) = 0.0D00
 !

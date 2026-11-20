@@ -88,10 +88,6 @@
 !     POINTER (pciout, ciout(1))
 !
 
-#ifdef GRASP_OUTPUT_DEBUG
-      WRITE (6, *) 'DBG: rank=', myid, ' NBLOCK, NCFBLK:'
-      WRITE (6, *) NBLOCK, (NCFBLK(I),I=1,NBLOCK)
-#endif
 
       NTESTL = 0
       NTEST = MAX(NTESTG,NTESTL)
@@ -107,9 +103,6 @@
 !   If not available calculate the data
 !
       CALL ANGDATA (NAME, AVAIL, KAMAX)
-#ifdef GRASP_OUTPUT_DEBUG
-      WRITE (6, *) 'DBG: rank=', myid, ' AVAIL=', AVAIL
-#endif
       IF (AVAIL) RETURN
 
       IF (IK == 1) THEN
@@ -120,9 +113,6 @@
 
 
 
-#ifdef GRASP_OUTPUT_DEBUG
-      WRITE (6, *) 'DBG: rank=', myid, ' open sorted ang. file .TB(NF)', NF
-#endif
       J = INDEX(NAME,' ')
       OPEN(UNIT=NF, FILE=NAME(1:J-1)//'.TB', STATUS='UNKNOWN', FORM=&
          'UNFORMATTED', POSITION='asis')
@@ -146,13 +136,6 @@
 !   in the list of NCF configurations
 !
          DO JA = myid+NCF0,NCFBLK(IBLK),nprocs
-#ifdef GRASP_OUTPUT_DEBUG
-            IF (MOD(JA,100)==0 .AND. IK==1) THEN
-               WRITE (*, *) ' DBG: rank=', myid, ' JA1 =', JA, JA - NCF0 + 1
-            ELSE IF (MOD(JA,100)==0 .AND. IK==2) THEN
-               WRITE (*, *) ' DBG: rank=', myid, ' JA2 =', JA, JA - NCF0 + 1
-            ENDIF
-#endif
 !
             DO JB = NCF0, NCFBLK(IBLK)
 !

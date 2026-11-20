@@ -57,9 +57,6 @@
       CALL startmpi2 (myid, nprocs, host, lenhost, ncount1,           &
                       startdir, permdir, tmpdir, 'RTRANSITION_PHASE_MPI')
       WRITE (idstring, '(I3.3)') myid
-#ifdef GRASP_OUTPUT_DEBUG
-      PRINT *, 'DBG: rank=', myid, ' tmpdir=', tmpdir
-#endif
 
       lenperm = LEN_TRIM (permdir)
       lentmp = LEN_TRIM (tmpdir)
@@ -139,10 +136,6 @@
 !   .csl  files. These files are then merged to one file.
 !
 !cjb print FULLNAME1= FULLNAME2=
-#ifdef GRASP_OUTPUT_DEBUG
-      PRINT *, 'DBG: rank=', myid, ' FULLNAME1=', FULLNAME(1)
-      PRINT *, 'DBG: rank=', myid, ' FULLNAME2=', FULLNAME(2)
-#endif
 
       CALL MRGCSL (FULLNAME)
 !
