@@ -21,6 +21,7 @@
       USE npar_C
       USE biorb_C
       USE wave_C
+      USE mpi_C, ONLY: myid
 !-----------------------------------------------
 !   I n t e r f a c e   B l o c k s
 !-----------------------------------------------
@@ -43,7 +44,7 @@
 !
 !   Write entry message
 !
-!      WRITE (6, *) 'Loading Radial WaveFunction File for final state...'
+      IF (myid == 0) WRITE (6, *) 'Loading Radial WaveFunction File for final state...'
 !
 !   Open the radial wave function file
 !
@@ -131,7 +132,7 @@
          STOP
       ENDIF
 !
-!      WRITE (6, *) ' ... load complete;'
+      IF (myid == 0) WRITE (6, *) ' ... load complete;'
 !
       CLOSE(69)
 

@@ -20,6 +20,7 @@
       USE tatb_C
       USE biorb_C
       USE wave_C, ONLY: mfii, pfii, qfii, mfff, pfff, qfff
+      USE mpi_C, ONLY: myid
 !-----------------------------------------------
 !   I n t e r f a c e   B l o c k s
 !-----------------------------------------------
@@ -56,12 +57,12 @@
 
             BRAKET(I,J) = RESULT
 
-!            WRITE (*,9) '<',NPII(I),NHII(I),'|',NPFF(J),NHFF(J),'> =', &
-!               BRAKET(I,J)
+            IF (myid == 0) WRITE (*,9) '<',NPII(I),NHII(I),'|', &
+               NPFF(J),NHFF(J),'> =', BRAKET(I,J)
          END DO
       END DO
 !
-!    9 FORMAT(A,I2,A,A,I2,A,A,E20.13)
+    9 FORMAT(A,I2,A,A,I2,A,A,E20.13)
 
       RETURN
       END SUBROUTINE BRKT

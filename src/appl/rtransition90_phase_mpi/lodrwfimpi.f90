@@ -21,6 +21,7 @@
       USE npar_C
       USE biorb_C
       USE wave_C
+      USE mpi_C, ONLY: myid
 !-----------------------------------------------
 !   I n t e r f a c e   B l o c k s
 !-----------------------------------------------
@@ -42,7 +43,7 @@
 !
 !   Write entry message
 !
-!      WRITE (6, *) 'Loading Radial WaveFunction File for initial state...'
+      IF (myid == 0) WRITE (6, *) 'Loading Radial WaveFunction File for initial state...'
 !
 !   Open the radial wave function file
 !
@@ -58,7 +59,9 @@
       CON = Z/C
       CON = CON*CON
 !
+      IF (myid == 0) WRITE (*, *) 'NWII', NWII
       DO J = 1, NWII
+         IF (myid == 0) WRITE (*, *) NAKII(J), NPII(J), NHII(J)
          PFII(:NNNP,J) = 0.0D00
          QFII(:NNNP,J) = 0.0D00
 !
@@ -126,7 +129,7 @@
          STOP
       ENDIF
 !
-!      WRITE (6, *) ' ... load complete;'
+      IF (myid == 0) WRITE (6, *) ' ... load complete;'
 !
       CLOSE(69)
 

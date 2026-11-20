@@ -64,7 +64,7 @@
 !
 !   Entry message
 !
-!      WRITE (6, *) 'Loading Configuration Symmetry List File ...'
+      IF (myid == 0) WRITE (6, *) 'Loading Configuration Symmetry List File ...'
 !
 !   Get the list of subshells
 !
@@ -104,8 +104,8 @@
 !
       IF (NW > 1) THEN
          CALL CONVRT (NW, RECORD, LENTH)
-!         WRITE (6, *) ' there are '//RECORD(1:LENTH)//&
-!            ' relativistic subshells;'
+         IF (myid == 0) WRITE (6, *) ' there are '//RECORD(1:LENTH)//&
+            ' relativistic subshells;'
       ELSE
          IF (myid == 0) WRITE (6, *) ' there is 1 relativistic subshell;'
       ENDIF
@@ -522,8 +522,10 @@
 !   All done; report
 !
       CALL CONVRT (NCF, RECORD, LENTH)
-!      WRITE (6, *) ' there are '//RECORD(1:LENTH)//' relativistic CSFs;'
-!      WRITE (6, *) ' ... load complete;'
+      IF (myid == 0) THEN
+         WRITE (6, *) ' there are '//RECORD(1:LENTH)//' relativistic CSFs;'
+         WRITE (6, *) ' ... load complete;'
+      ENDIF
 !
 !   Debug printout
 !
